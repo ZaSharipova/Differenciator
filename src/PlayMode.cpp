@@ -218,7 +218,7 @@ static DifErrors DoNDif(Forest *forest, DifRoot *root, DifRoot *root_last, size_
     ResizeForest(forest, ans + 1);
     for (size_t i = 1; i <= ans; i++) {
         if (!forest->trees[i].root) {
-            printf("%zu\n", i);
+            //printf("%zu\n", i);
             fprintf(out, "\\clearpage\\section{Дифференцируем %zu раз}\n\n\\noindent\n", i);
             new_tree = Dif(&forest->trees[i], forest->trees[i-1].root, main_var, out, Variable_Array);
             if (!new_tree) {
@@ -230,15 +230,15 @@ static DifErrors DoNDif(Forest *forest, DifRoot *root, DifRoot *root_last, size_
 
             DumpInfo->tree = &forest->trees[i];
             snprintf(DumpInfo->message, MAX_TEXT_SIZE, " Do (%zu) derivative", i);
-            //DoTreeInGraphviz(forest->trees[i].root, DumpInfo, forest->trees[i].root);
-            //DoDump(DumpInfo);
-            //DoTex(forest->trees[i].root, main_var, out);
+            DoTreeInGraphviz(forest->trees[i].root, DumpInfo, forest->trees[i].root);
+            DoDump(DumpInfo);
+            DoTex(forest->trees[i].root, main_var, out);
 
             fprintf(out, "\n\\subsection{Попробуем упростить выражение}\n\n\\noindent\n");
             forest->trees[i].root = OptimiseTree(&forest->trees[i], forest->trees[i].root, out, main_var);
-            //DoTreeInGraphviz(forest->trees[i].root, DumpInfo, forest->trees[i].root);
+            DoTreeInGraphviz(forest->trees[i].root, DumpInfo, forest->trees[i].root);
             snprintf(DumpInfo->message, MAX_TEXT_SIZE, "Optimised tree after counting (%zu) derivative", i);
-            //DoDump(DumpInfo);
+            DoDump(DumpInfo);
 
             fprintf(out, "\n\\vspace{1em}\\text{Изначальное выражение:}\n\\begin{math}");
             DoTexInner(forest->trees[0].root, out);
@@ -260,7 +260,7 @@ static void DoDerivativeInPos(DifRoot *root2, VariableArr *Variable_Array, DumpI
     assert(DumpInfo);
     assert(out);
 
-    //ReadVariableValue(Variable_Array);
+    ReadVariableValue(Variable_Array);
     Variable_Array->var_array[0].variable_value = positions->der_solve_pos;
     double res = SolveEquation(root2);
     printf(YELLOW "Результат вычисления выражения значения %zu производной: %lf\n" RESET, amount_of_dif, res);
@@ -268,8 +268,8 @@ static void DoDerivativeInPos(DifRoot *root2, VariableArr *Variable_Array, DumpI
 
     PrintSolutionForDerivative(root2->root, amount_of_dif, res, out, Variable_Array);
     strcpy(DumpInfo->message, " Calculate expression in a position in derived expression");
-    //DoTreeInGraphviz(root2->root, DumpInfo, root2->root);
-    //DoDump(DumpInfo);
+    DoTreeInGraphviz(root2->root, DumpInfo, root2->root);
+    DoDump(DumpInfo);
 }
 
 static DifErrors DoGnuplot(DifRoot *root_written,  VariableArr *Variable_Array, Forest *forest, FILE *out, Positions *positions) {
